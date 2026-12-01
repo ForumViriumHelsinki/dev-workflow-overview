@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.1...v0.2.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** Update kubernetes monorepo to v0.37.3 ([#8](https://github.com/ForumViriumHelsinki/dev-workflow-overview/issues/8)) ([e3a4e0b](https://github.com/ForumViriumHelsinki/dev-workflow-overview/commit/e3a4e0b4e3b00781fb1da95c185ee32200ef9c78))
+
 ## [0.2.1](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.0...v0.2.1) (2026-11-14)
 
 
