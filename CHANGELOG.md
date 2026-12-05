@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.2...v0.2.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** Update module golang.org/x/sync to v0.25.0 ([#19](https://github.com/ForumViriumHelsinki/dev-workflow-overview/issues/19)) ([01ec6e1](https://github.com/ForumViriumHelsinki/dev-workflow-overview/commit/01ec6e1a13b1b1c7baaef03988ff2c64403c62ab))
+
 ## [0.2.2](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.1...v0.2.2) (2026-12-01)
 
 
