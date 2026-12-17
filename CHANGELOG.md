@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.4](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.3...v0.2.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Update kubernetes monorepo to v0.37.4 ([#37](https://github.com/ForumViriumHelsinki/dev-workflow-overview/issues/37)) ([b871dff](https://github.com/ForumViriumHelsinki/dev-workflow-overview/commit/b871dff906b67c7655687abc7b8ffedeb6e7e5e4))
+* **deps:** Update module github.com/getsentry/sentry-go to v0.50.1 ([#39](https://github.com/ForumViriumHelsinki/dev-workflow-overview/issues/39)) ([e88177a](https://github.com/ForumViriumHelsinki/dev-workflow-overview/commit/e88177a835cc3bec885453b0ea992ac6ded43c00))
+
 ## [0.2.3](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.2...v0.2.3) (2026-12-04)
 
 
