@@ -197,7 +197,7 @@ export const stages: StageData[] = [
       {
         icon: "puzzle",
         name: "Claude Plugins",
-        role: "60+ skills enforce standards as code is generated",
+        role: "Marketplace skills enforce standards as code is generated",
         tooltip: "plugins",
       },
       {
@@ -566,7 +566,7 @@ export const agentCards = [
 export const infraCards = [
   {
     title: "Terraform Cloud",
-    body: "5 workspaces manage GCP, GitHub, Sentry, OneLogin, and Twingate. Changes go through plan → review → apply.",
+    body: "Workspaces manage GCP, GitHub, Sentry, OneLogin and Twingate, plus one per dedicated project. Changes go through plan → review → apply.",
     tooltip: "terraform",
   },
   {
@@ -575,7 +575,7 @@ export const infraCards = [
     tooltip: "renovate",
   },
   {
-    title: "21 Reusable Workflows",
+    title: "Reusable Workflows",
     body: "Central .github repo provides all CI templates. One update improves every repo. No per-repo CI maintenance.",
     tooltip: "reusableworkflows",
   },

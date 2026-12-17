@@ -66,7 +66,7 @@ export const tooltips: Record<string, TooltipData> = {
     subtitle: "Setup — Track work in GitHub Projects",
     body: "Each new project is added to an org-wide GitHub Project (e.g. ICT, Platform Automation, R4C). Issues and PRs get routed via the project:* labels defined by the metadata-hygiene rule.",
     details: [
-      "10 active org projects — labels drive routing automatically",
+      "One org project per programme — labels drive routing automatically",
       "Issues inherit project via project:* label on creation",
       "Roadmap columns (Todo / In progress / Done) tracked per project",
     ],
@@ -133,7 +133,7 @@ export const tooltips: Record<string, TooltipData> = {
   plugins: {
     title: "Claude Plugins",
     subtitle: "Stage 1 — Standards enforcement at generation time",
-    body: "60+ plugin skills guide AI agents as they write code. Instead of catching problems later in CI, the plugins ensure standards are followed during code generation — container patterns, commit conventions, testing strategies, Helm values, and more.",
+    body: "Plugin skills guide AI agents as they write code. Instead of catching problems later in CI, the plugins ensure standards are followed during code generation — container patterns, commit conventions, testing strategies, Helm values, and more.",
     details: [
       "Plugins cover: git, containers, Terraform, Kubernetes, testing, CI/CD",
       "Skills like deploy-values.md teach Claude correct Helm patterns",
@@ -191,7 +191,7 @@ export const tooltips: Record<string, TooltipData> = {
       "Opening a PR triggers all CI checks + Claude review automatically",
       "PR titles must follow conventional commit format",
       "Labels, assignees, and milestones tracked for hygiene",
-      "GitHub Actions: 21 reusable workflows available",
+      "Checks come from the org's reusable workflows in ForumViriumHelsinki/.github",
     ],
   },
 
@@ -224,7 +224,7 @@ export const tooltips: Record<string, TooltipData> = {
     subtitle: "Stage 3 — Efficient oversight",
     body: "The developer reviews changes, but doesn't need to go line-by-line. Since Claude plugins enforce standards during generation and automated gates catch regressions, human review focuses on intent, architecture, and business logic.",
     details: [
-      "Standards already enforced by 60+ plugin skills at generation time",
+      "Standards already enforced by plugin skills at generation time",
       "Security scanning, linting, and tests run in parallel",
       "Claude's PR review highlights key concerns",
       "Developer focuses on: does this solve the right problem?",
@@ -234,7 +234,7 @@ export const tooltips: Record<string, TooltipData> = {
 
   /* Stage 4: CI Gates */
   securitygates: {
-    title: "Security Gates (3 workflows)",
+    title: "Security Gates",
     subtitle: "Stage 4 — Automated vulnerability detection",
     body: "Three specialized security scanning workflows run on every PR. Each targets a different attack surface. They can optionally block merges on critical findings.",
     details: [
@@ -257,7 +257,7 @@ export const tooltips: Record<string, TooltipData> = {
     ],
   },
   qualitygates: {
-    title: "Quality Gates (3 workflows)",
+    title: "Quality Gates",
     subtitle: "Stage 4 — Code quality enforcement",
     body: "Three quality-focused workflows detect patterns that hurt maintainability. Each targets a specific class of issues found in real codebases.",
     details: [
@@ -278,7 +278,7 @@ export const tooltips: Record<string, TooltipData> = {
     ],
   },
   a11ygates: {
-    title: "Accessibility Gates (2 workflows)",
+    title: "Accessibility Gates",
     subtitle: "Stage 4 — Inclusive by default",
     body: "Two accessibility workflows ensure web applications meet standards. Running these in CI means accessibility is verified on every change, not just during periodic audits.",
     details: [
@@ -700,7 +700,7 @@ export const tooltips: Record<string, TooltipData> = {
   terraform: {
     title: "Terraform Cloud",
     subtitle: "Infrastructure Layer — IaC",
-    body: "5 Terraform Cloud workspaces manage all infrastructure as code. Changes follow plan → review → apply with full audit trail.",
+    body: "Terraform Cloud workspaces manage all infrastructure as code. Changes follow plan → review → apply with full audit trail. A green GitHub status means the plan passed, not that apply ran.",
     details: [
       "infrastructure-github: repos, teams, secrets, GHCR auth",
       "infrastructure-gcp: Cloud SQL, Secrets, DNS, Workload Identity",
@@ -721,9 +721,9 @@ export const tooltips: Record<string, TooltipData> = {
     ],
   },
   reusableworkflows: {
-    title: "21 Reusable Workflows",
+    title: "Reusable Workflows",
     subtitle: "Infrastructure Layer — Centralized CI",
-    body: "The .github org repo provides 21 reusable workflow templates. App repos call these with minimal config. One update to a template improves every repository at once.",
+    body: "The .github org repo provides the reusable workflows every app repo calls. App repos call these with minimal config. One update to a template improves every repository at once.",
     details: [
       "Release: release-please, container-build, container-release, image-updater auto-merge",
       "Claude: @-mention handler, PR review, auto-fix, rules sync",
