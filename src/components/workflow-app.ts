@@ -597,7 +597,7 @@ export class WorkflowApp extends LitElement {
         <p>From inception to sunset — the whole life of a service</p>
         <div class="header-note">
           Agentic-first: most code is written by AI agents (Claude Code,
-          Gemini), reviewed by humans with automated gates
+          Antigravity), reviewed by humans with automated gates
         </div>
       </header>
 
@@ -709,7 +709,7 @@ export class WorkflowApp extends LitElement {
         <!-- AI Agent Layer -->
         <div class="flow-summary">
           <h2 class="section-heading" style="color:var(--accent-cyan)">
-            AI Agent Layer — Claude & Gemini on GitHub
+            AI Agent Layer — Claude on GitHub
           </h2>
           <div
             class="flow-grid"

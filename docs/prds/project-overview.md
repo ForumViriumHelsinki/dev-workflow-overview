@@ -23,7 +23,7 @@ Forum Virium Helsinki delivers cloud-native services through a multi-team, multi
 
 ### FR1 — Lifecycle visualization
 - **FR1.1** Render 14 sequential stages organized into 6 phases: Setup → Build → Ship → Run → Evolve → Sunset.
-- **FR1.2** Each stage exposes 3 capability cards (icon, name, role).
+- **FR1.2** Each stage exposes 3 or 4 capability cards (icon, name, role); `src/data/content.test.ts` enforces the range.
 - **FR1.3** Phases are visually grouped via tinted phase-band labels sized to span their stages.
 - **FR1.4** Inter-stage flow is shown via right-pointing pipeline arrows.
 - **FR1.5** A curved feedback arrow runs from Monitor back to Develop, labelled as the operate loop.
@@ -86,7 +86,7 @@ Component hierarchy:
 workflow-app (root, state owner)
 ├── phase-band × 6
 ├── workflow-stage × 14
-│   └── workflow-card × 3
+│   └── workflow-card × 3–4
 ├── pipeline-arrow × 13
 ├── feedback-arrow (SVG overlay)
 └── workflow-tooltip (fixed overlay, single instance)

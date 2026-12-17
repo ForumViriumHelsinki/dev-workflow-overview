@@ -196,7 +196,7 @@ export const stages: StageData[] = [
     cards: [
       {
         icon: "robot",
-        name: "Claude Code / Gemini",
+        name: "Claude Code / Antigravity",
         role: "Agents write code from issues, prompts, or @-mentions",
         tooltip: "agentic",
         indicators: ["ai"],
@@ -557,7 +557,7 @@ export const gateChips = [
   { label: "WCAG 2.1 compliance", variant: "default" as const },
   { label: "Pre-commit hooks", variant: "default" as const },
   { label: "Conventional commit titles", variant: "default" as const },
-  { label: "Kyverno (runtime)", variant: "security" as const },
+  { label: "Kyverno (audit)", variant: "security" as const },
 ];
 
 export const agentCards = [

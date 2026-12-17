@@ -32,8 +32,8 @@ There is no automated test suite yet. `bun run build` succeeding (no TypeScript 
 ```
 workflow-app (root, owns _activeTooltip state)
 ├── phase-band × 6        (tinted phase labels, width = stage count)
-├── workflow-stage × 14   (number circle + 3 capability cards)
-│   └── workflow-card × 3 (icon, name, role, badges)
+├── workflow-stage × 14   (number circle + 3–4 capability cards)
+│   └── workflow-card × 3–4 (icon, name, role, badges)
 ├── pipeline-arrow × 13   (inline SVG arrows between stages)
 ├── feedback-arrow        (curved SVG overlay: Monitor → Develop)
 └── workflow-tooltip      (fixed overlay, single instance)

@@ -140,7 +140,7 @@ export const tooltips: Record<string, TooltipData> = {
   agentic: {
     title: "Agentic Development",
     subtitle: "Stage 1 — AI-first code generation",
-    body: "Most code changes originate from AI agents rather than manual editing. Claude Code and Gemini CLI write code from GitHub issues, @-mentions, or direct prompts. The developer's role shifts to directing intent, reviewing output, and approving changes.",
+    body: "Most code changes originate from AI agents rather than manual editing. Claude Code and Antigravity write code from GitHub issues, @-mentions, or direct prompts. The developer's role shifts to directing intent, reviewing output, and approving changes.",
     details: [
       "Claude Code runs in the terminal, the desktop app, or cloud sessions",
       "@claude on a GitHub issue triggers autonomous implementation",
