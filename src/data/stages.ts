@@ -543,12 +543,12 @@ export const gateChips = [
 export const agentCards = [
   {
     title: "@claude on Issues/PRs",
-    body: "Mention @claude on any issue or PR and it starts working — writes code, commits progress, asks for feedback. Up to 30 turns per invocation.",
+    body: "Mention @claude on any issue or PR and it starts working — writes code, commits progress, asks for feedback. Up to 50 turns per invocation by default.",
     tooltip: "claudemention",
   },
   {
     title: "Auto PR Review",
-    body: "Every PR is automatically reviewed by Claude on open and sync. Skips bot PRs and release-please PRs. Runs concurrently.",
+    body: "Every PR is automatically reviewed by Claude on open and sync. Skips bot PRs unless allowed and release-please PRs. A new push cancels the stale review.",
     tooltip: "claudereviewdetail",
   },
   {
@@ -558,7 +558,7 @@ export const agentCards = [
   },
   {
     title: "AI Rules Sync",
-    body: "Canonical rules in .rulesync/ are auto-synced to Claude Code, Gemini, Copilot, and Cursor configs. One source of truth for all AI tools.",
+    body: "Canonical rules in .rulesync/ are synced into each repo for Claude Code, Antigravity, Copilot, and Cursor. One source of truth for all AI tools.",
     tooltip: "rulesync",
   },
 ];
@@ -571,7 +571,7 @@ export const infraCards = [
   },
   {
     title: "Renovate Bot",
-    body: "Self-hosted in infrastructure repo. Keeps Helm charts, Actions versions, and Terraform providers current.",
+    body: "One self-hosted instance covers every org repo; the only update bot. Keeps charts, Actions pins and lockfiles current.",
     tooltip: "renovate",
   },
   {
