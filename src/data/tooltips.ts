@@ -85,6 +85,7 @@ export const tooltips: Record<string, TooltipData> = {
       "Template seeds: reusable-workflow callers, Dockerfile, deploy/values.yaml, release-please, pre-commit, .claude/, CLAUDE.md, BOOTSTRAP.md",
       "Topics on the repo grant org secrets (e.g. claude, release-please)",
       "Should register a project:* label to auto-route its issues",
+      "Team membership and repo access are Terraform too (ADR-0044), requested with the 12-github-access form",
     ],
     automationOpportunity: {
       what: "A reconciler that keeps existing repos in line with the template and wires the infra side (ArgoCD Application, project label) from the repo declaration (ADR-0040).",
@@ -103,6 +104,21 @@ export const tooltips: Record<string, TooltipData> = {
       "Workload Identity wires pods to GCP service accounts",
       "Secrets provisioned into Google Secret Manager for External Secrets to sync",
     ],
+  },
+  dedicatedproject: {
+    title: "Dedicated GCP Project",
+    subtitle: "Setup — Isolate a technically complex project",
+    body: "A project with its own cloud footprint, external partners or handover obligations gets a dedicated GCP project instead of sharing the platform project (ADR-0047). Its Terraform Cloud workspace authenticates through the Terraform identity project with per-workspace plan and apply identities (ADR-0050). ALEX is the first (ADR-0048).",
+    details: [
+      { text: "Workspaces declared in gcp-identities/tfc-workspaces.json; scripts check, apply and scaffold them", gate: true },
+      "Plan and apply run as separate service accounts via Workload Identity Federation",
+      "Billing stays on the FVH billing account; cost labels apply as everywhere else",
+      "Partners can develop against their own template, e.g. ALEX-LDT/fvh-development-template",
+    ],
+    automationOpportunity: {
+      what: "Create the project, workspace and identities from one declaration instead of a sequence of PRs and administrator grants.",
+      blockedBy: "ADR-0047, ADR-0048 and ADR-0050 are Proposed; some org-level grants need an organisation administrator.",
+    },
   },
   argocdprovision: {
     title: "ArgoCD Application",
@@ -208,6 +224,7 @@ export const tooltips: Record<string, TooltipData> = {
       "Concurrent reviews with cancel-in-progress for rapid iteration",
       "Bot actors are skipped with a green check unless listed in allowed_bots",
       "A blocking finding must cite a file, tool output or CI result from the run",
+      "Infrastructure CI fails a change that would leave a repo with a Claude or release-please caller but no secret grant",
       "Review prompt is configurable per repository",
       "Uses the same project rules that guided code generation",
     ],
@@ -467,6 +484,19 @@ export const tooltips: Record<string, TooltipData> = {
     ],
   },
 
+  chatnotifications: {
+    title: "Chat Notifications",
+    subtitle: "Stage 8 — Delivery events in Google Chat",
+    body: "google-chat-agent turns GitHub, ArgoCD and Terraform Cloud webhooks into Google Chat cards, routed per repository to the project's space (ADR-0031). The team sees a change move from PR to production without opening the tools.",
+    details: [
+      "PR cards with Approve and Merge buttons; compact cards for Renovate PRs",
+      "Release cards with a Gemini summary and an interactive test checklist",
+      "Pipeline cards correlate release, image, ArgoCD sync and health into one updating card",
+      "Terraform Cloud run cards with plan summary and cost estimate",
+      "Sentry alerts become GitHub issues",
+    ],
+  },
+
   /* ─────────────── Run: Operate ─────────────── */
   runbooks: {
     title: "Runbooks",
@@ -527,6 +557,19 @@ export const tooltips: Record<string, TooltipData> = {
       suggestedLocation:
         "infrastructure.wiki /operations/backup-dr.md",
     },
+  },
+
+  costattribution: {
+    title: "Cost Attribution",
+    subtitle: "Run — Who pays for what",
+    body: "Every cost-incurring resource carries the project code it is billed to: cost-center and project-number on namespaces, cost_center and project on GCP resources. A monthly review attributes the GCP invoice to projects and decides on savings.",
+    details: [
+      { text: "Kyverno propagate-cost-labels copies namespace cost labels onto workloads", gate: true },
+      "Only authoritative project codes are accepted; 291 and 800 are rejected",
+      "fvh-cost-attribution builds the monthly PDF and spreadsheet from the BigQuery billing export",
+      "Claude skills draft the review's findings and decisions; a person signs them off",
+      "GitHub Actions spend is monitored, and non-critical workflows are shed before the org budget stops CI",
+    ],
   },
 
   /* ─────────────── Evolve ─────────────── */

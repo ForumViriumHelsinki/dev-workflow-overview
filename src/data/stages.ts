@@ -171,6 +171,13 @@ export const stages: StageData[] = [
         indicators: ["manual", "gate"],
       },
       {
+        icon: "cloud",
+        name: "Dedicated GCP Project",
+        role: "Own project and Terraform workspace for complex projects",
+        tooltip: "dedicatedproject",
+        indicators: ["manual", "gate"],
+      },
+      {
         icon: "target",
         name: "ArgoCD Application",
         role: "App manifest added to infrastructure repo for GitOps",
@@ -400,6 +407,13 @@ export const stages: StageData[] = [
         tooltip: "backupdr",
         indicators: ["manual", "doc-gap"],
       },
+      {
+        icon: "coins",
+        name: "Cost Attribution",
+        role: "Cost labels on every resource; monthly cost review",
+        tooltip: "costattribution",
+        indicators: ["ai", "manual"],
+      },
     ],
   },
   {
@@ -427,6 +441,12 @@ export const stages: StageData[] = [
         role: "Claude auto-fixes CI failures or files issues",
         tooltip: "autofix",
         indicators: ["ai"],
+      },
+      {
+        icon: "chat",
+        name: "Chat Notifications",
+        role: "PR, release, deploy and Terraform cards in Google Chat",
+        tooltip: "chatnotifications",
       },
     ],
   },
