@@ -25,7 +25,7 @@ bun run build                # Production build to dist/
 bun run preview              # Preview the production build locally
 ```
 
-There is no automated test suite yet. `bun run build` succeeding (no TypeScript errors, no Vite errors) is the current regression gate. See `.claude/rules/testing.md` for the recommended Vitest + @open-wc/testing direction when tests are added.
+`bun run test` runs the Vitest suite, which CI runs too; `src/data/content.test.ts` checks the card and tooltip data. After any change to `src/data/`, run `bun run build && bun run byte-identity --write` and commit `.byte-identity.json`, or the CI byte-identity guard fails.
 
 ## Architecture at a Glance
 
@@ -64,7 +64,6 @@ ADRs covering the substantive decisions:
 - Not a multi-tenant or per-user app — single static page, no auth
 - Not deployed to GKE / ArgoCD (unlike most FVH services) — see ADR-0003 for why
 - Not a live status dashboard — content is prescriptive (how services *should* be built), not descriptive of any individual project's state
-- Not yet covered by automated tests — build success is the only gate
 
 ## Editing Content
 
