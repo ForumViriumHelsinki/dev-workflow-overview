@@ -159,7 +159,7 @@ export const stages: StageData[] = [
       {
         icon: "template",
         name: "Repo from Template",
-        role: "Scaffolded from org template with standard CI wired",
+        role: "Created by Terraform from fvh-app-template with CI wired",
         tooltip: "repoprovision",
         indicators: ["automatable"],
       },
@@ -253,7 +253,6 @@ export const stages: StageData[] = [
         name: "Title Enforcer",
         role: "Auto-fixes PR titles to conventional format",
         tooltip: "conventionalfix",
-        indicators: ["ai"],
       },
       {
         icon: "user",
@@ -418,9 +417,9 @@ export const stages: StageData[] = [
       {
         icon: "clipboard",
         name: "Kyverno Policies",
-        role: "Runtime security enforcement in cluster",
+        role: "Audits pods, injects pull secrets and cost labels",
         tooltip: "kyverno",
-        indicators: ["gate"],
+        indicators: ["automatable"],
       },
       {
         icon: "wrench",

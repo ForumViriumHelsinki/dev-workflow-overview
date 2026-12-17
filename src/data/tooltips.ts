@@ -76,16 +76,17 @@ export const tooltips: Record<string, TooltipData> = {
   repoprovision: {
     title: "Repo from Template",
     subtitle: "Setup — Bootstrap a new application repo",
-    body: "New application repos are created manually from a reference repo and edited to fit. There is an infrastructure issue template (01-new-application.md), but no scaffolder that generates the repo contents in one step.",
+    body: "New application repos are declared in the infrastructure repo's github/repos.json and created by Terraform from the fvh-app-template template repo (ADR-0038). The template seeds the standard layout at creation time, and Terraform opens bootstrap issues for the steps the template cannot do.",
     details: [
-      "Must include: Dockerfile, deploy/values.yaml, skaffold.yaml, reusable workflow calls",
-      "Should be seeded with .rulesync → Claude/Gemini/Copilot configs",
+      "Request via the 01-create-github-repository issue form",
+      "Template seeds: reusable-workflow callers, Dockerfile, deploy/values.yaml, release-please, pre-commit, .claude/, CLAUDE.md, BOOTSTRAP.md",
+      "Topics on the repo grant org secrets (e.g. claude, release-please)",
       "Should register a project:* label to auto-route its issues",
     ],
     automationOpportunity: {
-      what: "A repo-scaffolder CLI (or gh-extension) that, given a repo name and language, creates the repo, commits the standard layout, registers it with the infra repo, and opens the provisioning PR.",
+      what: "A reconciler that keeps existing repos in line with the template and wires the infra side (ArgoCD Application, project label) from the repo declaration (ADR-0040).",
       blockedBy:
-        "No canonical app template repo yet; infra-side wiring (ArgoCD Application, project label) still manual.",
+        "ADR-0040 is still Proposed; template changes reach only newly created repos.",
     },
   },
   gcpprovision: {
@@ -93,7 +94,8 @@ export const tooltips: Record<string, TooltipData> = {
     subtitle: "Setup — Infrastructure request via Terraform",
     body: "Cloud resources (service accounts, CloudSQL databases, DNS records) are requested via infrastructure-repo issue templates, then provisioned via Terraform Cloud workspaces. Applies are gated by human review.",
     details: [
-      { text: "Issue templates: 01-new-application, 02-new-database, 04-new-dns", gate: true },
+      { text: "Issue forms: 03-provision-cloudsql-database, 04-manage-secrets, 06-request-dns-record (12 forms in total)", gate: true },
+      "Each form has an agent playbook in the infrastructure repo, so an assigned agent can draft the PR",
       { text: "Terraform Cloud plan → review → apply", gate: true },
       "Workload Identity wires pods to GCP service accounts",
       "Secrets provisioned into Google Secret Manager for External Secrets to sync",
@@ -414,13 +416,16 @@ export const tooltips: Record<string, TooltipData> = {
   kyverno: {
     title: "Kyverno Policies",
     subtitle: "Stage 8 — Runtime security gate",
-    body: "Kyverno validates and mutates resources inside the cluster. Non-compliant deployments are blocked before they can run.",
+    body: "Kyverno validates and mutates resources inside the cluster. The validation policies run in Audit mode: violations are reported, not blocked. The mutation policies inject what every workload needs.",
     details: [
-      { text: "Validates containers don't run as root", gate: true },
-      { text: "Enforces resource limits and security contexts", gate: true },
-      { text: "Blocks non-compliant deployments", gate: true },
-      { text: "Auto-injects imagePullSecrets for GHCR" },
+      "Audited: :latest tags, privilege escalation, read-only root filesystem, resource limits, required labels, Image Updater config",
+      "Mutates: GHCR imagePullSecrets, namespace labels, Reloader for GoFeatureFlag, cost labels",
+      { text: "Policy changes tested in CI with kyverno test; a policy without tests fails", gate: true },
     ],
+    automationOpportunity: {
+      what: "Switch audited policies to Enforce one at a time, so non-compliant workloads are rejected at admission.",
+      blockedBy: "Existing workloads must first pass each policy's audit report.",
+    },
   },
   autofix: {
     title: "Auto-Fix Agent",
