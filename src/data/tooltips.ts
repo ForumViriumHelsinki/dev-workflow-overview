@@ -45,7 +45,7 @@ export const tooltips: Record<string, TooltipData> = {
   prdadr: {
     title: "PRD / ADR",
     subtitle: "Setup — Record requirements and decisions",
-    body: "Product Requirements Documents and Architecture Decision Records describe what we're building and why. A few repos have ad-hoc ADRs, but there is no org-wide template or location convention.",
+    body: "Product Requirements Documents and Architecture Decision Records describe what we're building and why. The infrastructure repo has an ADR template, an ADR issue form, CI that assigns ADR numbers when the PR opens, and a generated ADR index. Other repos follow the blueprint layout (docs/prds/, docs/adrs/) where it was set up; there is no org-wide PRD template.",
     details: [
       "PRDs: what and why (feature-level)",
       "ADRs: significant architecture decisions with context and trade-offs",
@@ -53,9 +53,8 @@ export const tooltips: Record<string, TooltipData> = {
     ],
     docGap: {
       missing: [
-        "PRD template",
-        "ADR template with context/decision/consequences sections",
-        "Convention: docs/prds/ and docs/adrs/ with NNNN-kebab-case filenames",
+        "Org-wide PRD template",
+        "Org-wide ADR template (the infrastructure repo's docs/adr/template.md is a starting point)",
       ],
       suggestedLocation:
         "ForumViriumHelsinki/.github → .github/templates/ (synced into app repos)",
@@ -66,9 +65,13 @@ export const tooltips: Record<string, TooltipData> = {
     subtitle: "Setup — Track work in GitHub Projects",
     body: "Each new project is added to an org-wide GitHub Project (e.g. ICT, Platform Automation, R4C). Issues and PRs get routed via the project:* labels defined by the metadata-hygiene rule.",
     details: [
-      "10 active org projects — labels drive routing automatically",
+      "One org project per programme — labels drive routing automatically",
       "Issues inherit project via project:* label on creation",
-      "Roadmap columns (Todo / In progress / Done) tracked per project",
+      "reusable-issue-labels adds type, area: and core: routing labels and clears blocked when blockers close",
+      "Waiting labels (needs:human, needs:decision, blocked) keep unattended agents off an issue",
+      "Labels are declared in infrastructure github/labels.tf; undeclared ones are deleted",
+      "Post-merge checks go on one verification-queue issue, not an issue each",
+      "GitHub Projects status syncs to Podio through podio-bridge",
     ],
   },
 
@@ -76,16 +79,18 @@ export const tooltips: Record<string, TooltipData> = {
   repoprovision: {
     title: "Repo from Template",
     subtitle: "Setup — Bootstrap a new application repo",
-    body: "New application repos are created manually from a reference repo and edited to fit. There is an infrastructure issue template (01-new-application.md), but no scaffolder that generates the repo contents in one step.",
+    body: "New application repos are declared in the infrastructure repo's github/repos.json and created by Terraform from the fvh-app-template template repo (ADR-0038). The template seeds the standard layout at creation time, and Terraform opens bootstrap issues for the steps the template cannot do.",
     details: [
-      "Must include: Dockerfile, deploy/values.yaml, skaffold.yaml, reusable workflow calls",
-      "Should be seeded with .rulesync → Claude/Gemini/Copilot configs",
+      "Request via the 01-create-github-repository issue form",
+      "Template seeds: reusable-workflow callers, Dockerfile, deploy/values.yaml, release-please, pre-commit, .claude/, CLAUDE.md, BOOTSTRAP.md",
+      "Topics on the repo grant org secrets (e.g. claude, release-please)",
       "Should register a project:* label to auto-route its issues",
+      "Team membership and repo access are Terraform too (ADR-0044), requested with the 12-github-access form",
     ],
     automationOpportunity: {
-      what: "A repo-scaffolder CLI (or gh-extension) that, given a repo name and language, creates the repo, commits the standard layout, registers it with the infra repo, and opens the provisioning PR.",
+      what: "A reconciler that keeps existing repos in line with the template and wires the infra side (ArgoCD Application, project label) from the repo declaration (ADR-0040).",
       blockedBy:
-        "No canonical app template repo yet; infra-side wiring (ArgoCD Application, project label) still manual.",
+        "ADR-0040 is still Proposed; template changes reach only newly created repos.",
     },
   },
   gcpprovision: {
@@ -93,11 +98,27 @@ export const tooltips: Record<string, TooltipData> = {
     subtitle: "Setup — Infrastructure request via Terraform",
     body: "Cloud resources (service accounts, CloudSQL databases, DNS records) are requested via infrastructure-repo issue templates, then provisioned via Terraform Cloud workspaces. Applies are gated by human review.",
     details: [
-      { text: "Issue templates: 01-new-application, 02-new-database, 04-new-dns", gate: true },
+      { text: "Issue forms: 03-provision-cloudsql-database, 04-manage-secrets, 06-request-dns-record (12 forms in total)", gate: true },
+      "Each form has an agent playbook in the infrastructure repo, so an assigned agent can draft the PR",
       { text: "Terraform Cloud plan → review → apply", gate: true },
       "Workload Identity wires pods to GCP service accounts",
       "Secrets provisioned into Google Secret Manager for External Secrets to sync",
     ],
+  },
+  dedicatedproject: {
+    title: "Dedicated GCP Project",
+    subtitle: "Setup — Isolate a technically complex project",
+    body: "A project with its own cloud footprint, external partners or handover obligations gets a dedicated GCP project instead of sharing the platform project (ADR-0047). Its Terraform Cloud workspace authenticates through the Terraform identity project with per-workspace plan and apply identities (ADR-0050). ALEX is the first (ADR-0048).",
+    details: [
+      { text: "Workspaces declared in gcp-identities/tfc-workspaces.json; scripts check, apply and scaffold them", gate: true },
+      "Plan and apply run as separate service accounts via Workload Identity Federation",
+      "Billing stays on the FVH billing account; cost labels apply as everywhere else",
+      "Partners can develop against their own template, e.g. ALEX-LDT/fvh-development-template",
+    ],
+    automationOpportunity: {
+      what: "Create the project, workspace and identities from one declaration instead of a sequence of PRs and administrator grants.",
+      blockedBy: "ADR-0047, ADR-0048 and ADR-0050 are Proposed; some org-level grants need an organisation administrator.",
+    },
   },
   argocdprovision: {
     title: "ArgoCD Application",
@@ -119,11 +140,11 @@ export const tooltips: Record<string, TooltipData> = {
   agentic: {
     title: "Agentic Development",
     subtitle: "Stage 1 — AI-first code generation",
-    body: "Most code changes originate from AI agents rather than manual editing. Claude Code and Gemini CLI write code from GitHub issues, @-mentions, or direct prompts. The developer's role shifts to directing intent, reviewing output, and approving changes.",
+    body: "Most code changes originate from AI agents rather than manual editing. Claude Code and Antigravity write code from GitHub issues, @-mentions, or direct prompts. The developer's role shifts to directing intent, reviewing output, and approving changes.",
     details: [
-      "Claude Code runs in terminal or Cowork desktop app",
+      "Claude Code runs in the terminal, the desktop app, or cloud sessions",
       "@claude on a GitHub issue triggers autonomous implementation",
-      "Gemini CLI provides an alternative agent for code generation",
+      "Antigravity (Gemini) is the second supported agent; rulesync generates its rules",
       "MCP integrations connect agents to Sentry, GitHub, and more",
       "Project rules in .claude/rules/ constrain agent behavior per repo",
     ],
@@ -131,7 +152,7 @@ export const tooltips: Record<string, TooltipData> = {
   plugins: {
     title: "Claude Plugins",
     subtitle: "Stage 1 — Standards enforcement at generation time",
-    body: "60+ plugin skills guide AI agents as they write code. Instead of catching problems later in CI, the plugins ensure standards are followed during code generation — container patterns, commit conventions, testing strategies, Helm values, and more.",
+    body: "Plugin skills guide AI agents as they write code. Instead of catching problems later in CI, the plugins ensure standards are followed during code generation — container patterns, commit conventions, testing strategies, Helm values, and more.",
     details: [
       "Plugins cover: git, containers, Terraform, Kubernetes, testing, CI/CD",
       "Skills like deploy-values.md teach Claude correct Helm patterns",
@@ -143,10 +164,10 @@ export const tooltips: Record<string, TooltipData> = {
   skaffold: {
     title: "Skaffold Dev",
     subtitle: "Stage 1 — Local development loop",
-    body: "For changes that need local testing, Skaffold watches source files and auto-redeploys to a local Kubernetes cluster via OrbStack. Changes appear in seconds.",
+    body: "For changes that need local testing, Skaffold watches source files and auto-redeploys to a local kind or k3d cluster created with ctlptl, with a local image registry. Changes appear in seconds.",
     details: [
       "File sync copies changed files without rebuilding the image",
-      "OrbStack provides local K8s — access services via k8s.orb.local",
+      "Cluster and registry from the infrastructure repo's dev/ setup; OrbStack or Docker as the container runtime",
       "Mimics production environment for realistic local testing",
     ],
   },
@@ -189,7 +210,7 @@ export const tooltips: Record<string, TooltipData> = {
       "Opening a PR triggers all CI checks + Claude review automatically",
       "PR titles must follow conventional commit format",
       "Labels, assignees, and milestones tracked for hygiene",
-      "GitHub Actions: 21 reusable workflows available",
+      "Checks come from the org's reusable workflows in ForumViriumHelsinki/.github",
     ],
   },
 
@@ -201,7 +222,9 @@ export const tooltips: Record<string, TooltipData> = {
     details: [
       "Triggers on PR open, synchronize, and reopen events",
       "Concurrent reviews with cancel-in-progress for rapid iteration",
-      "Skips release-please PRs and bot-authored PRs",
+      "Bot actors are skipped with a green check unless listed in allowed_bots",
+      "A blocking finding must cite a file, tool output or CI result from the run",
+      "Infrastructure CI fails a change that would leave a repo with a Claude or release-please caller but no secret grant",
       "Review prompt is configurable per repository",
       "Uses the same project rules that guided code generation",
     ],
@@ -214,7 +237,9 @@ export const tooltips: Record<string, TooltipData> = {
       "Runs on every PR open and title edit",
       "Rewrites titles to feat:, fix:, chore:, etc. format",
       "Critical for release-please to calculate version bumps correctly",
-      "No manual intervention needed",
+      "No model: a github-script verb map, so it is deterministic",
+      "Opt-in: parse check of the squash commit message for PR_BODY repos",
+      "Opt-in: rejects closes #N in commit messages, which would close issues on merge",
     ],
   },
   humanreview: {
@@ -222,7 +247,7 @@ export const tooltips: Record<string, TooltipData> = {
     subtitle: "Stage 3 — Efficient oversight",
     body: "The developer reviews changes, but doesn't need to go line-by-line. Since Claude plugins enforce standards during generation and automated gates catch regressions, human review focuses on intent, architecture, and business logic.",
     details: [
-      "Standards already enforced by 60+ plugin skills at generation time",
+      "Standards already enforced by plugin skills at generation time",
       "Security scanning, linting, and tests run in parallel",
       "Claude's PR review highlights key concerns",
       "Developer focuses on: does this solve the right problem?",
@@ -232,9 +257,9 @@ export const tooltips: Record<string, TooltipData> = {
 
   /* Stage 4: CI Gates */
   securitygates: {
-    title: "Security Gates (3 workflows)",
+    title: "Security Gates",
     subtitle: "Stage 4 — Automated vulnerability detection",
-    body: "Three specialized security scanning workflows run on every PR. Each targets a different attack surface. They can optionally block merges on critical findings.",
+    body: "Three Claude scanning workflows run on every PR, each against a different attack surface, and public repos add a deterministic gitleaks scan. They can optionally block merges on high or critical findings.",
     details: [
       {
         text: "reusable-security-secrets.yml — leaked API keys, tokens, private keys, hardcoded credentials",
@@ -251,11 +276,15 @@ export const tooltips: Record<string, TooltipData> = {
       {
         text: "All 3 use Claude (Opus 5.5, low effort) and publish findings to the job summary and PR file annotations",
       },
-      { text: "Optional fail-on-high / fail-on-critical flags to block merges" },
+      {
+        text: "reusable-gitleaks.yml — gitleaks over the tree for public repos; config read from the base commit so a PR cannot allowlist its own leak",
+        gate: true,
+      },
+      { text: "Optional fail-on-high (deps) and fail-on-critical (OWASP) to block merges" },
     ],
   },
   qualitygates: {
-    title: "Quality Gates (3 workflows)",
+    title: "Quality Gates",
     subtitle: "Stage 4 — Code quality enforcement",
     body: "Three quality-focused workflows detect patterns that hurt maintainability. Each targets a specific class of issues found in real codebases.",
     details: [
@@ -272,11 +301,12 @@ export const tooltips: Record<string, TooltipData> = {
         gate: true,
       },
       { text: "Severity thresholds configurable per repo" },
-      { text: "Outputs structured counts (TOTAL_ISSUES, HIGH_SEVERITY)" },
+      { text: "Claude (Opus 5.5, low effort); findings go to the job summary and PR file annotations" },
+      { text: "Code smell skips draft PRs and cancels runs superseded by a new push" },
     ],
   },
   a11ygates: {
-    title: "Accessibility Gates (2 workflows)",
+    title: "Accessibility Gates",
     subtitle: "Stage 4 — Inclusive by default",
     body: "Two accessibility workflows ensure web applications meet standards. Running these in CI means accessibility is verified on every change, not just during periodic audits.",
     details: [
@@ -289,8 +319,9 @@ export const tooltips: Record<string, TooltipData> = {
         gate: true,
       },
       {
-        text: "Outputs: TOTAL_ISSUES, CRITICAL_ISSUES, LEVEL_A, LEVEL_AA counts",
+        text: "Claude (Opus 5.5, low effort); findings go to the job summary and PR file annotations",
       },
+      { text: "Skip draft PRs and cancel runs superseded by a new push" },
     ],
   },
 
@@ -304,6 +335,9 @@ export const tooltips: Record<string, TooltipData> = {
       "Supports linked versions across monorepo packages",
       "Manages extra-files for version references in configs",
       "Tag format: .*-v(\\d+.\\d+.\\d+) for Docker metadata",
+      "Runs with a GitHub App token so release PRs trigger CI",
+      "Reports a releasable push that produced no release PR, and a merged release PR left untagged",
+      { text: "Check release PRs for closes #N copied from commit trailers before merging", gate: true },
     ],
   },
   containerbuild: {
@@ -333,11 +367,12 @@ export const tooltips: Record<string, TooltipData> = {
   imageupdater: {
     title: "ArgoCD Image Updater",
     subtitle: "Stage 6 — Zero-touch deployment",
-    body: "Image Updater watches GHCR continuously. When a new semver tag appears, it commits the updated tag to the app repo's deploy/values.yaml. An auto-merge workflow merges it immediately.",
+    body: "Image Updater watches GHCR continuously. When a new semver tag appears, it pushes the updated tag to an image-updater branch of the app repo, and an auto-merge workflow opens and merges the PR with a GitHub App token.",
     details: [
       'Commit message: "build: automatic update of {app}"',
       "Updates image.tag in deploy/values.yaml",
-      "Auto-merge workflow merges these commits immediately",
+      "Auto-merge retries when a sibling update moves the base branch",
+      "Webhook-triggered updates instead of polling: ADR-0032, Proposed",
       "No human intervention for routine deployments",
     ],
   },
@@ -358,7 +393,10 @@ export const tooltips: Record<string, TooltipData> = {
     body: "The helm-webapp chart provides a standard template for all web applications. Each app just provides its own values.yaml. Charts are versioned OCI artifacts stored in GHCR.",
     details: [
       "helm-webapp is the primary shared chart",
-      "Supports ingress, secrets, probes, autoscaling, and more",
+      "Supports HTTPRoute, secrets, probes, autoscaling, cron jobs, PodDisruptionBudget, topology spread, GMP PodMonitoring",
+      "Cloud SQL proxy injected by the Cloud SQL Proxy Operator (ADR-0051)",
+      { text: "Migrations run as a pre-upgrade hook and must be backward compatible: old pods and rollbacks run against the new schema", gate: true },
+      "Static sites deployed through the sites ApplicationSet (ADR-0046)",
       "Renovate keeps chart versions current in infrastructure repo",
       "Charts tested via chart-testing (ct.yaml) in CI",
     ],
@@ -372,6 +410,8 @@ export const tooltips: Record<string, TooltipData> = {
     details: [
       "Autopilot = Google manages nodes and scaling automatically",
       "Envoy Gateway handles ingress (migrating from NGINX)",
+      "A GKE Standard production cluster is proposed (ADR-0024)",
+      "Complex projects get their own GCP project and Terraform workspace (ADR-0047, ADR-0050)",
       "Workload Identity connects pods to GCP securely",
       "Cloud SQL provides managed PostgreSQL",
     ],
@@ -385,6 +425,7 @@ export const tooltips: Record<string, TooltipData> = {
       "External Secrets Operator creates K8s Secrets from GSM",
       "Workload Identity authenticates pods to GCP",
       "Kyverno auto-injects imagePullSecrets for GHCR",
+      "Workloads that call GitHub mint GitHub App installation tokens at runtime",
     ],
   },
   featureflags: {
@@ -396,6 +437,8 @@ export const tooltips: Record<string, TooltipData> = {
       "OpenFeature SDK — standard API for flag evaluation",
       "Replaces environment-variable feature toggles",
       "Enables canary releases and A/B testing",
+      "Flag changes are reported to Sentry, so errors line up with flips",
+      "CI checks flag definitions against the deployed config (flag-drift)",
     ],
   },
 
@@ -407,20 +450,25 @@ export const tooltips: Record<string, TooltipData> = {
     details: [
       "Real-time alerts with full stack traces",
       "Performance monitoring with transaction tracing",
-      "Sentry projects managed via Terraform workspace",
+      "Sentry projects and alert rules managed via Terraform workspace",
+      "Alerts post to Google Chat, including issues over 500 events a day",
+      "Sentry alerts open GitHub issues through google-chat-agent",
       "MCP integration lets Claude query Sentry directly",
     ],
   },
   kyverno: {
     title: "Kyverno Policies",
     subtitle: "Stage 8 — Runtime security gate",
-    body: "Kyverno validates and mutates resources inside the cluster. Non-compliant deployments are blocked before they can run.",
+    body: "Kyverno validates and mutates resources inside the cluster. The validation policies run in Audit mode: violations are reported, not blocked. The mutation policies inject what every workload needs.",
     details: [
-      { text: "Validates containers don't run as root", gate: true },
-      { text: "Enforces resource limits and security contexts", gate: true },
-      { text: "Blocks non-compliant deployments", gate: true },
-      { text: "Auto-injects imagePullSecrets for GHCR" },
+      "Audited: :latest tags, privilege escalation, read-only root filesystem, resource limits, required labels, Image Updater config",
+      "Mutates: GHCR imagePullSecrets, namespace labels, Reloader for GoFeatureFlag, cost labels",
+      { text: "Policy changes tested in CI with kyverno test; a policy without tests fails", gate: true },
     ],
+    automationOpportunity: {
+      what: "Switch audited policies to Enforce one at a time, so non-compliant workloads are rejected at admission.",
+      blockedBy: "Existing workloads must first pass each policy's audit report.",
+    },
   },
   autofix: {
     title: "Auto-Fix Agent",
@@ -436,11 +484,24 @@ export const tooltips: Record<string, TooltipData> = {
     ],
   },
 
+  chatnotifications: {
+    title: "Chat Notifications",
+    subtitle: "Stage 8 — Delivery events in Google Chat",
+    body: "google-chat-agent turns GitHub, ArgoCD and Terraform Cloud webhooks into Google Chat cards, routed per repository to the project's space (ADR-0031). The team sees a change move from PR to production without opening the tools.",
+    details: [
+      "PR cards with Approve and Merge buttons; compact cards for Renovate PRs",
+      "Release cards with a Gemini summary and an interactive test checklist",
+      "Pipeline cards correlate release, image, ArgoCD sync and health into one updating card",
+      "Terraform Cloud run cards with plan summary and cost estimate",
+      "Sentry alerts become GitHub issues",
+    ],
+  },
+
   /* ─────────────── Run: Operate ─────────────── */
   runbooks: {
     title: "Runbooks",
     subtitle: "Run — On-call procedures",
-    body: "Step-by-step guides for handling common production incidents (pod crash loop, CloudSQL failover, expired certificate, DNS issue). Most apps have none; some have scattered notes in Podio or README files.",
+    body: "Step-by-step guides for handling common production incidents (pod crash loop, CloudSQL failover, expired certificate, DNS issue). Most apps have none. For platform incidents, agent skills in the infrastructure repo act as runbooks (ArgoCD sync failures, CA compromise, GCP abuse notices).",
     details: [
       "A runbook pairs a symptom with a diagnosis and a fix",
       "Should live in the app repo (or infra repo for shared services)",
@@ -459,15 +520,16 @@ export const tooltips: Record<string, TooltipData> = {
   alerting: {
     title: "Alerting",
     subtitle: "Run — Who gets paged for what",
-    body: "Sentry catches errors, but paging policy, alert routing, and severity conventions are not formalized. It's unclear per-service who owns alerts after hours and at what threshold.",
+    body: "Alerts exist and route to Google Chat, but paging policy and severity conventions are not formalized. It's unclear per-service who owns alerts after hours and at what threshold.",
     details: [
-      "Sentry issue alerts go to project-specific channels today",
+      "Sentry alerts and Cloud Monitoring uptime checks post to Google Chat",
+      "Alert policies cover ArgoCD apps stuck Progressing over 30 min and Cloud SQL disk",
       "No shared convention for severity (P1/P2/P3) across apps",
       "No escalation path documented for off-hours incidents",
     ],
     docGap: {
       missing: [
-        "Alert catalogue (what each alert means, who owns it)",
+        "Alert catalogue (what each alert means, who owns it); the definitions live in gcp/monitoring.tf",
         "Paging policy and severity definitions",
         "On-call rotation and escalation chain",
       ],
@@ -480,7 +542,9 @@ export const tooltips: Record<string, TooltipData> = {
     subtitle: "Run — Restore procedures and targets",
     body: "CloudSQL is backed up by Google, but per-app restore procedures, RPO/RTO targets, and DR drills are not documented or rehearsed. Recovery from a destructive change depends on whoever is around.",
     details: [
-      "CloudSQL PITR is enabled but per-instance retention varies",
+      "Cloud SQL backups are configured in Terraform; per-instance retention varies",
+      "Persistent volumes use the Retain reclaim policy (ADR-0033)",
+      "Backup for GKE plan defined for the production cluster module",
       "No documented restore test schedule",
       "No agreed RPO/RTO per tier of service",
     ],
@@ -493,6 +557,19 @@ export const tooltips: Record<string, TooltipData> = {
       suggestedLocation:
         "infrastructure.wiki /operations/backup-dr.md",
     },
+  },
+
+  costattribution: {
+    title: "Cost Attribution",
+    subtitle: "Run — Who pays for what",
+    body: "Every cost-incurring resource carries the project code it is billed to: cost-center and project-number on namespaces, cost_center and project on GCP resources. A monthly review attributes the GCP invoice to projects and decides on savings.",
+    details: [
+      { text: "Kyverno propagate-cost-labels copies namespace cost labels onto workloads", gate: true },
+      "Only authoritative project codes are accepted; 291 and 800 are rejected",
+      "fvh-cost-attribution builds the monthly PDF and spreadsheet from the BigQuery billing export",
+      "Claude skills draft the review's findings and decisions; a person signs them off",
+      "GitHub Actions spend is monitored, and non-critical workflows are shed before the org budget stops CI",
+    ],
   },
 
   /* ─────────────── Evolve ─────────────── */
@@ -514,10 +591,11 @@ export const tooltips: Record<string, TooltipData> = {
       "Shadow mode: run new alongside old, compare outputs",
       "Dual-write: write to both, read from old, then switch",
       "Cutover: flag-gated, reversible switch",
+      "Schema: expand, then contract a release later; a rename is add, copy, switch, drop (helm-webapp migrations rule)",
     ],
     docGap: {
       missing: [
-        "Migration playbook covering shadow/dual-write/cutover patterns",
+        "Migration playbook covering shadow/dual-write/cutover patterns (schema rule exists only in the helm-webapp chart)",
         "Checklist for destructive migrations (feature flag, backup, rollback plan)",
         "Case studies from past migrations",
       ],
@@ -603,6 +681,7 @@ export const tooltips: Record<string, TooltipData> = {
       { text: "PR in infrastructure repo removes the Application + AppProject entry", gate: true },
       "Cluster resources are deleted by ArgoCD on next sync",
       "Any CRDs, PVCs, or namespaces created outside Helm must be cleaned up manually",
+      "Recent runs: IDEA-Helsinki and TFDS (infrastructure #2856), Moodle (August 2026)",
     ],
   },
   gcpdeprovision: {
@@ -631,7 +710,7 @@ export const tooltips: Record<string, TooltipData> = {
   claudemention: {
     title: "@claude on Issues & PRs",
     subtitle: "AI Agent Layer — Interactive coding",
-    body: "Mention @claude on any GitHub issue or PR comment and it starts working autonomously. It reads the context, writes code, commits partial progress, and asks for feedback. Each invocation gets up to 30 turns.",
+    body: "Mention @claude on any GitHub issue or PR comment and it starts working autonomously. It reads the context, writes code, commits partial progress, and asks for feedback. Each invocation gets up to 50 turns by default.",
     details: [
       "Works on issues (implement feature) and PRs (address feedback)",
       "Commits partial progress mid-task for visibility",
@@ -646,8 +725,8 @@ export const tooltips: Record<string, TooltipData> = {
     body: "A reusable workflow that automatically reviews every PR when opened or updated. It checks the diff against project rules and leaves review comments. Cancel-in-progress means rapid pushes don't stack up reviews.",
     details: [
       "Triggers: opened, synchronize, reopened",
-      "Skips release-please PRs and bot authors by default",
-      "Configurable: skip_release_please, skip_bots, review_prompt",
+      "Skips release-please PRs and bot authors by default; allowed_bots admits named bots",
+      "Configurable: skip_release_please, skip_bots, allowed_bots, review_prompt",
       "Concurrent with cancel-in-progress for fast feedback",
     ],
   },
@@ -666,10 +745,12 @@ export const tooltips: Record<string, TooltipData> = {
   rulesync: {
     title: "AI Rules Sync",
     subtitle: "AI Agent Layer — One source of truth",
-    body: "Canonical coding rules live in .rulesync/rules/ in the .github repo. A sync workflow generates tool-specific configs for Claude Code (.claude/rules/), Gemini (.gemini/memories/), GitHub Copilot, and Cursor — then opens a PR if anything changed.",
+    body: "Canonical coding rules live in .rulesync/rules/ in the .github repo. reusable-sync-ai-rules runs rulesync in each app repo to generate tool-specific rules, Claude Code (.claude/rules/) by default, and opens a PR if anything changed.",
     details: [
       "Source: ForumViriumHelsinki/.github/.rulesync/rules/",
-      "Targets: Claude Code, Gemini CLI, GitHub Copilot, Cursor",
+      "Targets: Claude Code by default; Antigravity, GitHub Copilot and Cursor via the targets input",
+      "A weekly report lists repos whose rule copies match, drift or are absent",
+      "just workspace-rules copies the rules into a multi-repo workspace root",
       "Keeps all AI tools aligned on the same standards",
       "Auto-creates PR when rules change",
     ],
@@ -695,37 +776,44 @@ export const tooltips: Record<string, TooltipData> = {
   terraform: {
     title: "Terraform Cloud",
     subtitle: "Infrastructure Layer — IaC",
-    body: "5 Terraform Cloud workspaces manage all infrastructure as code. Changes follow plan → review → apply with full audit trail.",
+    body: "Terraform Cloud workspaces manage all infrastructure as code. Changes follow plan → review → apply with full audit trail. A green GitHub status means the plan passed, not that apply ran.",
     details: [
       "infrastructure-github: repos, teams, secrets, GHCR auth",
       "infrastructure-gcp: Cloud SQL, Secrets, DNS, Workload Identity",
       "infrastructure-sentry: Sentry projects per application",
       "infrastructure-onelogin: SSO configuration",
       "infrastructure-twingate: Zero Trust network access",
+      "infrastructure-gcp-identities: identity project for per-project workspaces (ADR-0050)",
+      "infrastructure-gcp-<project>: one per dedicated GCP project, e.g. ALEX",
     ],
   },
   renovate: {
     title: "Renovate Bot",
     subtitle: "Infrastructure Layer — Dependency automation",
-    body: "Self-hosted Renovate runs only in the infrastructure repo (not per-app, saving ~1000 monthly CI minutes). It keeps Helm charts, GitHub Actions, and Terraform providers up to date.",
+    body: "One self-hosted Renovate in the infrastructure repo autodiscovers every org repository and is the org's only update bot (ADR-0036, ADR-0043). App repos need no update workflow or config of their own.",
     details: [
-      "Self-hosted in infrastructure repo (centralized)",
+      "Dependabot is disabled org-wide; it only raises security alerts",
+      "Carve-outs keep it off files release-please and Image Updater own",
+      "Lockfile maintenance for uv and other lockfiles",
+      "Tracks pinned Claude model IDs in workflow defaults",
       "Updates Helm chart versions in ArgoCD manifests",
       "Pins GitHub Actions to SHA for security",
-      "Updates Terraform provider versions",
+      "Terraform providers are bumped by hand with ~> constraints",
     ],
   },
   reusableworkflows: {
-    title: "21 Reusable Workflows",
+    title: "Reusable Workflows",
     subtitle: "Infrastructure Layer — Centralized CI",
-    body: "The .github org repo provides 21 reusable workflow templates. App repos call these with minimal config. One update to a template improves every repository at once.",
+    body: "The .github org repo provides the reusable workflows every app repo calls. Callers pass minimal config. One update improves every repository at once; callers pinned by SHA opt in to it.",
     details: [
       "Release: release-please, container-build, container-release, image-updater auto-merge",
       "Claude: @-mention handler, PR review, auto-fix, rules sync",
       "Security: secrets scan, dependency audit, OWASP analysis",
       "Quality: code smells, async patterns, TypeScript strictness",
       "Accessibility: ARIA validation, WCAG compliance",
-      "Maintenance: conflict resolution, conventional commit enforcement",
+      "Maintenance: conflict resolution, conventional commit enforcement, issue labels, AI rules sync",
+      "Build: bun CI for TypeScript repos, npm publishing via OIDC trusted publishing",
+      "Secrets: gitleaks for public repos",
     ],
   },
 };

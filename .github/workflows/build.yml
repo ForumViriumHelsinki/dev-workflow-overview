@@ -30,6 +30,9 @@ jobs:
       # Build includes the prebuild hook that regenerates types.
       - run: bun run build
 
+      # Unit tests, including the card/tooltip content checks.
+      - run: bun run test
+
       - name: Byte-identity guard (static mode)
         run: bun run byte-identity
 

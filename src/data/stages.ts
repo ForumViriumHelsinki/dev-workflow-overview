@@ -159,7 +159,7 @@ export const stages: StageData[] = [
       {
         icon: "template",
         name: "Repo from Template",
-        role: "Scaffolded from org template with standard CI wired",
+        role: "Created by Terraform from fvh-app-template with CI wired",
         tooltip: "repoprovision",
         indicators: ["automatable"],
       },
@@ -168,6 +168,13 @@ export const stages: StageData[] = [
         name: "GCP + CloudSQL + DNS",
         role: "Issue templates request infrastructure; Terraform applies",
         tooltip: "gcpprovision",
+        indicators: ["manual", "gate"],
+      },
+      {
+        icon: "cloud",
+        name: "Dedicated GCP Project",
+        role: "Own project and Terraform workspace for complex projects",
+        tooltip: "dedicatedproject",
         indicators: ["manual", "gate"],
       },
       {
@@ -189,7 +196,7 @@ export const stages: StageData[] = [
     cards: [
       {
         icon: "robot",
-        name: "Claude Code / Gemini",
+        name: "Claude Code / Antigravity",
         role: "Agents write code from issues, prompts, or @-mentions",
         tooltip: "agentic",
         indicators: ["ai"],
@@ -197,7 +204,7 @@ export const stages: StageData[] = [
       {
         icon: "puzzle",
         name: "Claude Plugins",
-        role: "60+ skills enforce standards as code is generated",
+        role: "Marketplace skills enforce standards as code is generated",
         tooltip: "plugins",
       },
       {
@@ -253,7 +260,6 @@ export const stages: StageData[] = [
         name: "Title Enforcer",
         role: "Auto-fixes PR titles to conventional format",
         tooltip: "conventionalfix",
-        indicators: ["ai"],
       },
       {
         icon: "user",
@@ -401,6 +407,13 @@ export const stages: StageData[] = [
         tooltip: "backupdr",
         indicators: ["manual", "doc-gap"],
       },
+      {
+        icon: "coins",
+        name: "Cost Attribution",
+        role: "Cost labels on every resource; monthly cost review",
+        tooltip: "costattribution",
+        indicators: ["ai", "manual"],
+      },
     ],
   },
   {
@@ -418,9 +431,9 @@ export const stages: StageData[] = [
       {
         icon: "clipboard",
         name: "Kyverno Policies",
-        role: "Runtime security enforcement in cluster",
+        role: "Audits pods, injects pull secrets and cost labels",
         tooltip: "kyverno",
-        indicators: ["gate"],
+        indicators: ["automatable"],
       },
       {
         icon: "wrench",
@@ -428,6 +441,12 @@ export const stages: StageData[] = [
         role: "Claude auto-fixes CI failures or files issues",
         tooltip: "autofix",
         indicators: ["ai"],
+      },
+      {
+        icon: "chat",
+        name: "Chat Notifications",
+        role: "PR, release, deploy and Terraform cards in Google Chat",
+        tooltip: "chatnotifications",
       },
     ],
   },
@@ -538,18 +557,18 @@ export const gateChips = [
   { label: "WCAG 2.1 compliance", variant: "default" as const },
   { label: "Pre-commit hooks", variant: "default" as const },
   { label: "Conventional commit titles", variant: "default" as const },
-  { label: "Kyverno (runtime)", variant: "security" as const },
+  { label: "Kyverno (audit)", variant: "security" as const },
 ];
 
 export const agentCards = [
   {
     title: "@claude on Issues/PRs",
-    body: "Mention @claude on any issue or PR and it starts working — writes code, commits progress, asks for feedback. Up to 30 turns per invocation.",
+    body: "Mention @claude on any issue or PR and it starts working — writes code, commits progress, asks for feedback. Up to 50 turns per invocation by default.",
     tooltip: "claudemention",
   },
   {
     title: "Auto PR Review",
-    body: "Every PR is automatically reviewed by Claude on open and sync. Skips bot PRs and release-please PRs. Runs concurrently.",
+    body: "Every PR is automatically reviewed by Claude on open and sync. Skips bot PRs unless allowed and release-please PRs. A new push cancels the stale review.",
     tooltip: "claudereviewdetail",
   },
   {
@@ -559,7 +578,7 @@ export const agentCards = [
   },
   {
     title: "AI Rules Sync",
-    body: "Canonical rules in .rulesync/ are auto-synced to Claude Code, Gemini, Copilot, and Cursor configs. One source of truth for all AI tools.",
+    body: "Canonical rules in .rulesync/ are synced into each repo for Claude Code, Antigravity, Copilot, and Cursor. One source of truth for all AI tools.",
     tooltip: "rulesync",
   },
 ];
@@ -567,16 +586,16 @@ export const agentCards = [
 export const infraCards = [
   {
     title: "Terraform Cloud",
-    body: "5 workspaces manage GCP, GitHub, Sentry, OneLogin, and Twingate. Changes go through plan → review → apply.",
+    body: "Workspaces manage GCP, GitHub, Sentry, OneLogin and Twingate, plus one per dedicated project. Changes go through plan → review → apply.",
     tooltip: "terraform",
   },
   {
     title: "Renovate Bot",
-    body: "Self-hosted in infrastructure repo. Keeps Helm charts, Actions versions, and Terraform providers current.",
+    body: "One self-hosted instance covers every org repo; the only update bot. Keeps charts, Actions pins and lockfiles current.",
     tooltip: "renovate",
   },
   {
-    title: "21 Reusable Workflows",
+    title: "Reusable Workflows",
     body: "Central .github repo provides all CI templates. One update improves every repo. No per-repo CI maintenance.",
     tooltip: "reusableworkflows",
   },
