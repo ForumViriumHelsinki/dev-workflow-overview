@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.5](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.4...v0.2.5) (2026-12-18)
+
+
+### Documentation
+
+* Bring the lifecycle overview up to date with current org practice ([#41](https://github.com/ForumViriumHelsinki/dev-workflow-overview/issues/41)) ([7fb5f67](https://github.com/ForumViriumHelsinki/dev-workflow-overview/commit/7fb5f67a908bd9756501675ef9e6894d2c7fc698))
+
 ## [0.2.4](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.3...v0.2.4) (2026-12-16)
 
 
