@@ -19,7 +19,8 @@ COPY tsconfig.json vite.config.ts ./
 COPY index.html ./
 RUN bun run build
 
-FROM golang:1.26-alpine AS build
+# Same release as the toolchain line in aggregator/go.mod; build.yml checks it.
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 
 RUN apk add --no-cache git ca-certificates
