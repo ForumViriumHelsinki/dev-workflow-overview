@@ -45,6 +45,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The release image is built only on the release PR, so a mismatch
+      # would otherwise surface there (#45).
+      - name: Check that CI and the image use the same Go release
+        run: |
+          mod=$(sed -n 's/^toolchain go//p' go.mod)
+          image=$(sed -n 's/^FROM golang:\([0-9.]*\)-alpine .*/\1/p' Dockerfile)
+          echo "go.mod toolchain: ${mod:-none}, Dockerfile: ${image:-none}"
+          [ -n "$mod" ] && [ "$mod" = "$image" ]
+
       - uses: actions/setup-go@v5
         with:
           go-version-file: aggregator/go.mod

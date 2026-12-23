@@ -3,6 +3,13 @@
   "extends": [
     "config:recommended"
   ],
+  "packageRules": [
+    {
+      "description": "The go.mod toolchain and the image's Go tag must move together; build.yml checks it.",
+      "matchDepNames": ["go", "golang"],
+      "groupName": "go toolchain"
+    }
+  ],
   "lockFileMaintenance": {
     "enabled": true
   }

@@ -2,6 +2,8 @@ module github.com/ForumViriumHelsinki/dev-workflow-overview/aggregator
 
 go 1.27.0
 
+toolchain go1.27.5
+
 require (
 	github.com/bradleyfalzon/ghinstallation/v2 v2.19.0
 	github.com/getsentry/sentry-go v0.50.1
