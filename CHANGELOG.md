@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.6](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.5...v0.2.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* **build:** Build the aggregator image with the Go release CI tests ([#46](https://github.com/ForumViriumHelsinki/dev-workflow-overview/issues/46)) ([d5ed964](https://github.com/ForumViriumHelsinki/dev-workflow-overview/commit/d5ed9642fb119d8c35bf32a1aa83b616b1f76d94))
+* **deps:** Update kubernetes monorepo to v0.38.0 ([#43](https://github.com/ForumViriumHelsinki/dev-workflow-overview/issues/43)) ([97956ad](https://github.com/ForumViriumHelsinki/dev-workflow-overview/commit/97956aded7a9ec083207e00f3eeef45235fe195d))
+
 ## [0.2.5](https://github.com/ForumViriumHelsinki/dev-workflow-overview/compare/v0.2.4...v0.2.5) (2026-12-18)
 
 
